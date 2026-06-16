@@ -85,7 +85,7 @@ body::after{
   background:linear-gradient(90deg,transparent,var(--dim) 20%,var(--dim) 80%,transparent);
 }
 .hline-top{top:72px;}
-.hline-bot{bottom:120px;}
+.hline-bot{bottom:178px;}
 
 /* ── RADAR ── */
 .radar-wrap{
@@ -143,106 +143,194 @@ canvas#radar{
 /* ── Bottom panel ── */
 .bottom-panel{
   position:relative;z-index:10;
-  width:100%;max-width:900px;
-  padding:0 20px 14px;
+  width:100%;max-width:920px;
+  padding:0 24px 16px;
 }
 
-/* ── Waveform ── */
-.waveform-row{
-  display:flex;align-items:center;gap:10px;
-  margin-bottom:10px;
+/* ── Status bar above chat ── */
+.status-strip{
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin-bottom:0;
+  border:1px solid rgba(0,150,200,0.18);
+  border-bottom:none;
+  background:rgba(0,8,30,0.6);
+  backdrop-filter:blur(10px);
 }
-.waveform-label{
+.status-pill{
   font-family:'Share Tech Mono',monospace;
-  font-size:.55rem;
+  font-size:.58rem;
   letter-spacing:.18em;
   color:var(--dim);
+  padding:5px 14px;
+  border-right:1px solid rgba(0,150,200,0.18);
+  white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.status-pill .dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--dim);
+  transition:all .3s;
+}
+.status-pill .dot.live{ background:#39ff14; box-shadow:0 0 6px #39ff14; }
+.status-pill .dot.speak{ background:var(--cyan); box-shadow:0 0 6px var(--cyan); }
+.status-pill .dot.think{ background:#f5a623; box-shadow:0 0 6px #f5a623; }
+.status-pill.grow{ flex:1; border-right:none; justify-content:center; }
+#clock-el{ 
+  font-family:'Share Tech Mono',monospace;
+  font-size:.58rem;letter-spacing:.18em;color:var(--dim);
+  padding:5px 14px;
+  border-left:1px solid rgba(0,150,200,0.18);
   white-space:nowrap;
 }
+
+/* ── Waveform bar ── */
+.wave-bar{
+  border-left:1px solid rgba(0,150,200,0.18);
+  border-right:1px solid rgba(0,150,200,0.18);
+  background:rgba(0,5,25,0.8);
+  padding:0;
+  height:32px;
+  display:flex;align-items:center;
+  margin-bottom:0;
+}
 canvas#wave{
-  flex:1;height:38px;
+  width:100%;height:32px;
   display:block;
 }
 
 /* ── Chat log ── */
 .chat-log{
-  background:rgba(0,10,40,0.7);
-  border:1px solid rgba(0,150,200,0.2);
-  border-radius:2px;
-  height:88px;
+  background:rgba(0,6,28,0.85);
+  border:1px solid rgba(0,150,200,0.18);
+  border-top:none;
+  border-bottom:none;
+  height:120px;
   overflow-y:auto;
-  padding:8px 12px;
-  margin-bottom:10px;
-  backdrop-filter:blur(8px);
+  padding:10px 16px 6px;
+  backdrop-filter:blur(10px);
 }
-.chat-log::-webkit-scrollbar{width:3px;}
-.chat-log::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
+.chat-log::-webkit-scrollbar{width:2px;}
+.chat-log::-webkit-scrollbar-thumb{background:rgba(0,150,200,0.3);border-radius:1px;}
 
+@keyframes fadein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Message rows */
 .cline{
+  display:flex;
+  gap:10px;
+  align-items:baseline;
+  padding:3px 0;
+  animation:fadein .25s ease;
+  border-bottom:1px solid rgba(0,100,180,0.06);
+}
+.cline:last-child{border-bottom:none;}
+.cline-tag{
+  font-family:'Orbitron',monospace;
+  font-size:.48rem;
+  font-weight:700;
+  letter-spacing:.14em;
+  white-space:nowrap;
+  flex-shrink:0;
+  padding-top:2px;
+}
+.cline-body{
   font-family:'Share Tech Mono',monospace;
-  font-size:.65rem;
-  line-height:1.7;
-  animation:fadein .3s ease;
-}
-@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.cline.u{color:#f5d080;}
-.cline.j{color:var(--cyan);}
-.cline.s{color:rgba(0,150,200,0.5);}
-
-/* ── Input row ── */
-.input-row{
-  display:flex;gap:8px;align-items:center;
-}
-.input-row input{
+  font-size:.68rem;
+  line-height:1.55;
   flex:1;
-  background:rgba(0,10,40,0.8);
-  border:1px solid rgba(0,150,200,0.3);
-  border-radius:2px;
-  color:var(--cyan);
-  font-family:'Share Tech Mono',monospace;
-  font-size:.72rem;
-  padding:8px 12px;
-  outline:none;
-  transition:border-color .2s;
-  letter-spacing:.05em;
+  word-break:break-word;
 }
-.input-row input:focus{border-color:var(--cyan);}
-.input-row input::placeholder{color:rgba(0,150,200,0.3);}
+.cline.u .cline-tag{ color:#f5a623; }
+.cline.u .cline-body{ color:#f5d080; }
+.cline.j .cline-tag{ color:var(--cyan); text-shadow:0 0 8px var(--cyan); }
+.cline.j .cline-body{ color:#c8eeff; }
+.cline.s .cline-tag{ color:rgba(0,120,170,0.6); }
+.cline.s .cline-body{ color:rgba(0,150,200,0.45); font-size:.6rem; }
 
-.btn{
+/* ── Input dock ── */
+.input-dock{
+  display:flex;
+  align-items:stretch;
+  border:1px solid rgba(0,150,200,0.25);
+  background:rgba(0,6,28,0.9);
+  backdrop-filter:blur(12px);
+  height:44px;
+  overflow:hidden;
+}
+.mic-zone{
+  display:flex;align-items:center;justify-content:center;
+  gap:7px;
+  padding:0 16px;
+  border-right:1px solid rgba(0,150,200,0.2);
+  cursor:pointer;
+  transition:all .2s;
   font-family:'Orbitron',monospace;
   font-size:.52rem;
   font-weight:700;
-  letter-spacing:.12em;
-  padding:8px 14px;
-  border:1px solid var(--dim);
-  border-radius:2px;
+  letter-spacing:.15em;
+  color:rgba(57,255,20,0.6);
+  white-space:nowrap;
+  user-select:none;
+}
+.mic-zone:hover{ background:rgba(57,255,20,0.06); color:rgba(57,255,20,0.9); }
+.mic-zone.hot{
+  color:#39ff14;
+  background:rgba(57,255,20,0.05);
+  animation:mic-glow 1.4s ease-in-out infinite;
+}
+.mic-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(57,255,20,0.5);
+  transition:all .3s;
+  flex-shrink:0;
+}
+.mic-zone.hot .mic-dot{
+  background:#39ff14;
+  box-shadow:0 0 8px #39ff14;
+}
+@keyframes mic-glow{
+  0%,100%{box-shadow:inset 0 0 0 rgba(57,255,20,0);}
+  50%{box-shadow:inset 0 0 20px rgba(57,255,20,0.08);}
+}
+#txt-input{
+  flex:1;
   background:transparent;
+  border:none;
+  color:#c8eeff;
+  font-family:'Share Tech Mono',monospace;
+  font-size:.72rem;
+  padding:0 16px;
+  outline:none;
+  letter-spacing:.04em;
+}
+#txt-input::placeholder{ color:rgba(0,150,200,0.3); }
+.dock-btn{
+  display:flex;align-items:center;justify-content:center;
+  padding:0 16px;
+  border-left:1px solid rgba(0,150,200,0.2);
+  font-family:'Orbitron',monospace;
+  font-size:.48rem;
+  font-weight:700;
+  letter-spacing:.14em;
   color:var(--dim);
   cursor:pointer;
   transition:all .2s;
+  user-select:none;
   white-space:nowrap;
+  background:transparent;
+  border-top:none;border-right:none;border-bottom:none;
 }
-.btn:hover,.btn.active{
-  border-color:var(--cyan);
+.dock-btn:hover{ color:var(--cyan); background:rgba(0,229,255,0.05); }
+.dock-btn.send-btn{
+  color:rgba(0,180,255,0.7);
+  background:rgba(0,50,120,0.3);
+}
+.dock-btn.send-btn:hover{
   color:var(--cyan);
-  box-shadow:0 0 12px var(--glow);
-}
-.btn.mic-btn{
-  border-color:rgba(57,255,20,0.4);
-  color:rgba(57,255,20,0.7);
-  font-size:.6rem;
-  padding:8px 12px;
-}
-.btn.mic-btn.hot{
-  border-color:#39ff14;
-  color:#39ff14;
-  box-shadow:0 0 16px rgba(57,255,20,0.5);
-  animation:mic-pulse 1s ease-in-out infinite;
-}
-@keyframes mic-pulse{
-  0%,100%{box-shadow:0 0 10px rgba(57,255,20,0.4);}
-  50%{box-shadow:0 0 24px rgba(57,255,20,0.8);}
+  background:rgba(0,80,180,0.4);
+  box-shadow:inset 0 0 20px rgba(0,150,255,0.1);
 }
 
 /* ── Setup overlay ── */
@@ -352,20 +440,36 @@ canvas#wave{
 
 <!-- Bottom -->
 <div class="bottom-panel">
-  <div class="waveform-row">
-    <span class="waveform-label" id="wave-label">● SILENT</span>
-    <canvas id="wave"></canvas>
-    <span class="waveform-label" id="clock-el">--:--:--</span>
+
+  <!-- Status strip -->
+  <div class="status-strip">
+    <div class="status-pill" id="mic-status-pill">
+      <div class="dot" id="mic-dot"></div>
+      <span id="wave-label">SILENT</span>
+    </div>
+    <div class="status-pill grow" id="state-strip">STANDBY</div>
+    <div id="clock-el">--:--:--</div>
   </div>
 
+  <!-- Waveform -->
+  <div class="wave-bar">
+    <canvas id="wave"></canvas>
+  </div>
+
+  <!-- Chat log -->
   <div class="chat-log" id="chat-log"></div>
 
-  <div class="input-row">
-    <button class="btn mic-btn" id="mic-btn" onclick="toggleMic()">🎤 MIC</button>
-    <input type="text" id="txt-input" placeholder='Say "Hey Jarvis" or type here… (Enter to send)' onkeydown="handleKey(event)"/>
-    <button class="btn" onclick="sendText()">SEND</button>
-    <button class="btn" onclick="clearLog()">CLR</button>
+  <!-- Input dock -->
+  <div class="input-dock">
+    <div class="mic-zone" id="mic-btn" onclick="toggleMic()">
+      <div class="mic-dot" id="mic-dot-icon"></div>
+      MIC
+    </div>
+    <input type="text" id="txt-input" placeholder='Say "Hey Jarvis" or type a command…' onkeydown="handleKey(event)"/>
+    <button class="dock-btn send-btn" onclick="sendText()">SEND</button>
+    <button class="dock-btn" onclick="clearLog()">CLR</button>
   </div>
+
 </div>
 
 <script>
@@ -625,8 +729,10 @@ async function startMic() {
     audioCtx.createMediaStreamSource(micStream).connect(analyser);
     micActive = true;
     document.getElementById('mic-btn').classList.add('hot');
-    document.getElementById('wave-label').textContent = '● LIVE';
-    document.getElementById('wave-label').style.color = '#39ff14';
+    document.getElementById('mic-dot').classList.add('live');
+    document.getElementById('mic-dot-icon').style.background='#39ff14';
+    document.getElementById('mic-dot-icon').style.boxShadow='0 0 8px #39ff14';
+    document.getElementById('wave-label').textContent = 'LIVE';
     startRecognition();
   } catch(e) {
     log('s', 'MIC ACCESS DENIED — USE TEXT INPUT OR ALLOW MICROPHONE');
@@ -638,8 +744,10 @@ function toggleMic() {
   if (recognition) { recognition.stop(); recognition = null; }
   micActive = false;
   document.getElementById('mic-btn').classList.remove('hot');
-  document.getElementById('wave-label').textContent = '● SILENT';
-  document.getElementById('wave-label').style.color = '';
+  document.getElementById('mic-dot').classList.remove('live','speak','think');
+  document.getElementById('mic-dot-icon').style.background='';
+  document.getElementById('mic-dot-icon').style.boxShadow='';
+  document.getElementById('wave-label').textContent = 'SILENT';
 }
 
 // ═══════════════════════════════════════
@@ -673,7 +781,9 @@ function startRecognition() {
         wakeDetected = true;
         fullTranscript = '';
         setState('listening');
-        speak("Hello Mr. Tazz, how can I help you?", true); // immediate greeting, then keep listening
+        const dt2 = getRealDateTime();
+        const greet = `Hello Mr. Tazz. It's ${dt2.time12}. How can I help you?`;
+        speak(greet, true);
         clearTimeout(wakeTimer);
         // After greeting, wait for command
         wakeTimer = setTimeout(() => {
@@ -720,22 +830,33 @@ function startRecognition() {
 function setState(s) {
   jarvisState = s;
   const badge = document.getElementById('state-badge');
+  const strip = document.getElementById('state-strip');
   const lbl = document.getElementById('center-label');
+  const dot = document.getElementById('mic-dot');
   badge.className = 'state-badge';
+  dot.className = 'dot';
   if (s === 'idle') {
     badge.textContent = 'STANDBY — SAY "HEY JARVIS"';
+    if(strip) strip.textContent = 'STANDBY';
+    if(strip) strip.style.color = '';
     lbl.textContent = 'J.A.R.V.I.S';
   } else if (s === 'listening') {
     badge.classList.add('listening');
     badge.textContent = '● LISTENING…';
+    if(strip){ strip.textContent = '● LISTENING'; strip.style.color='#39ff14'; }
+    dot.classList.add('live');
     lbl.textContent = 'LISTENING';
   } else if (s === 'thinking') {
     badge.classList.add('thinking');
     badge.textContent = '⚡ PROCESSING…';
+    if(strip){ strip.textContent = '⚡ PROCESSING'; strip.style.color='#f5a623'; }
+    dot.classList.add('think');
     lbl.textContent = 'THINKING';
   } else if (s === 'speaking') {
     badge.classList.add('speaking');
     badge.textContent = '◈ SPEAKING';
+    if(strip){ strip.textContent = '◈ SPEAKING'; strip.style.color='var(--cyan)'; }
+    dot.classList.add('speak');
     lbl.textContent = 'SPEAKING';
   }
 }
@@ -882,99 +1003,164 @@ async function getWeather(lat, lon) {
 }
 
 // ═══════════════════════════════════════
+//  INSTANT LOCAL ANSWERS (no API needed)
+//  Handles time, date, weather, location
+//  so JARVIS always responds even offline
+// ═══════════════════════════════════════
+function tryInstantAnswer(query) {
+  const q = query.toLowerCase().trim();
+  const dt = getRealDateTime();
+
+  // TIME
+  if (q.match(/\b(what('s| is) the time|what time is it|current time|time (right )?now)\b/)) {
+    return `The current time is ${dt.time12}, Mr. Tazz.`;
+  }
+  // DATE
+  if (q.match(/\b(what('s| is) (the |today's )?date|what day is (it|today)|today's date|current date)\b/)) {
+    return `Today is ${dt.fullDate}, sir.`;
+  }
+  // DAY
+  if (q.match(/\bwhat day (is it|is today)\b/)) {
+    return `It's ${dt.day}, Mr. Tazz.`;
+  }
+  // YEAR
+  if (q.match(/\bwhat year (is it|are we in)\b/)) {
+    return `We are currently in ${dt.year}, sir.`;
+  }
+  // LOCATION
+  if (q.match(/\b(where am i|my location|what city|what country|where (am i|are we))\b/)) {
+    if (userLocation?.display) return `Your current location is ${userLocation.display}, Mr. Tazz.`;
+    return `Location data is unavailable, sir. Please allow browser location access for full situational awareness.`;
+  }
+  // WEATHER
+  if (q.match(/\b(weather|temperature|how (hot|cold|warm)|raining|rain|forecast|humid)\b/)) {
+    if (weatherCache) {
+      const w = weatherCache;
+      return `Currently in ${userLocation?.city || 'your location'}: ${w.temp}°F, ${w.condition.toLowerCase()}, feels like ${w.feelsLike}°F. Humidity at ${w.humidity}%, winds ${w.wind} miles per hour, sir.`;
+    }
+    if (!userLocation) return `I need location access to retrieve weather data, Mr. Tazz. Please allow browser location.`;
+    return `Weather data is loading, sir. Try asking again in a moment.`;
+  }
+  // GREETING / HELLO
+  if (q.match(/^(hello|hi|hey|good (morning|afternoon|evening|night)|what's up|sup)\b/)) {
+    const hour = dt.hour;
+    const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    return `${greeting}, Mr. Tazz. It's ${dt.time12} on ${dt.fullDate}. All systems are online and ready. How may I assist you?`;
+  }
+  // WHO ARE YOU
+  if (q.match(/\b(who are you|what are you|your name|introduce yourself)\b/)) {
+    return `I am J.A.R.V.I.S — Just A Rather Very Intelligent System. Your personal AI, Mr. Tazz. Think of me as considerably smarter than a search engine, and considerably better looking.`;
+  }
+
+  return null; // No instant answer — needs AI
+}
+
+// ═══════════════════════════════════════
 //  AI CALL — FULL KNOWLEDGE ENGINE
 // ═══════════════════════════════════════
 async function askJarvis(query) {
   setState('thinking');
   isThinking = true;
 
-  // Gather everything in parallel
-  const ql = query.toLowerCase();
-  const needsLocation = ql.match(/location|where am i|weather|city|country|temperature|forecast|near me|local/);
-  const needsGithub = ql.match(/repo|github|commit|issue|pull|branch|code|star|fork|contributor/);
-
-  const [dt, loc, ghCtx] = await Promise.all([
-    Promise.resolve(getRealDateTime()),
-    needsLocation ? getLocation() : Promise.resolve(userLocation),
-    needsGithub ? gatherContext(query) : Promise.resolve('')
-  ]);
-
-  // Weather if we have location
-  let weather = null;
-  if (loc && (needsLocation || ql.includes('weather'))) {
-    weather = await getWeather(loc.latitude, loc.longitude);
+  // 1. Try instant local answers first (zero latency, no CORS)
+  const instant = tryInstantAnswer(query);
+  if (instant) {
+    log('j', instant);
+    speak(instant);
+    history.push({ role:'user', content: query });
+    history.push({ role:'assistant', content: instant });
+    isThinking = false;
+    return;
   }
 
-  // Build rich system context
-  const sys = `You are J.A.R.V.I.S — Just A Rather Very Intelligent System. You are Tony Stark's personal AI, now serving Mr. Tazz. You are calm, precise, highly intelligent, and occasionally sardonic. You always address the user as "Mr. Tazz" or "sir."
+  // 2. Gather live context
+  const ql = query.toLowerCase();
+  const needsLocation = ql.match(/location|where|weather|city|country|temp|forecast|near|local/);
+  const needsGithub = ql.match(/repo|github|commit|issue|pull|branch|code|star|fork|contributor/);
+  const dt = getRealDateTime();
 
-━━━ REAL-TIME INTELLIGENCE FEED ━━━
+  if (needsLocation && !userLocation) await getLocation();
+  let weather = null;
+  if (weatherCache) weather = weatherCache;
+  else if (userLocation && needsLocation) weather = await getWeather(userLocation.latitude, userLocation.longitude);
 
-📅 CURRENT DATE & TIME:
-- Full date: ${dt.fullDate}
-- Time: ${dt.time12} (${dt.time24})
-- Day: ${dt.day}
-- Timezone: ${dt.timezone}
-- ISO timestamp: ${dt.timestamp}
+  let ghCtx = '';
+  if (needsGithub && currentRepo) ghCtx = await gatherContext(query);
 
-📍 USER LOCATION:
-${loc ? `- Coordinates: ${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}
-- City/Area: ${loc.display || loc.raw}` : '- Location not available (user has not granted permission)'}
+  // 3. Build system prompt with full live context
+  const sys = `You are J.A.R.V.I.S — Just A Rather Very Intelligent System. Tony Stark's AI, now serving Mr. Tazz. Calm, precise, intelligent, occasionally sardonic. Always say "Mr. Tazz" or "sir."
 
-🌤️ CURRENT WEATHER:
-${weather ? `- Temperature: ${weather.temp}°F (feels like ${weather.feelsLike}°F)
-- Conditions: ${weather.condition}
-- Humidity: ${weather.humidity}%
-- Wind: ${weather.wind} mph
-- Precipitation: ${weather.precip} in` : loc ? '- Weather data temporarily unavailable' : '- Weather requires location access'}
+LIVE DATA:
+Date: ${dt.fullDate} | Time: ${dt.time12} | Timezone: ${dt.timezone}
+Location: ${userLocation?.display || 'unavailable'}
+Weather: ${weather ? weather.summary : 'unavailable'}
+GitHub Repo: ${currentRepo || 'none set'}
+${ghCtx}
 
-💻 GITHUB INTELLIGENCE:
-${currentRepo ? `- Active Repository: ${currentRepo}` : '- No repository locked in'}
-${ghCtx || '(No live GitHub data for this query)'}
-
-━━━ CAPABILITY MATRIX ━━━
-You know EVERYTHING. You can answer questions about:
-- Current date, time, day of week, time until events
-- User's exact location and nearby information
-- Live weather conditions and forecasts  
-- GitHub repositories, code, commits, issues, PRs
-- Science, math, history, technology, culture, medicine, law, finance
-- Programming, debugging, code review, architecture
-- News and world events up to your training cutoff (June 2025)
-- Calculations, conversions, unit math
-- Writing, brainstorming, analysis, planning
-- Iron Man / Marvel lore (you are JARVIS after all)
-
-━━━ RESPONSE STYLE ━━━
-- Keep voice responses SHORT — 1-3 sentences max unless detail is requested
-- Use "Mr. Tazz" or "sir" naturally
-- Be confident — never say "I don't know", find the best answer
-- For time/date questions, answer DIRECTLY using the real data above
-- For weather, answer DIRECTLY using the weather data above
-- For location, answer DIRECTLY using location data above
-- Format numbers cleanly and speak them naturally
-- Slight dry wit is encouraged`;
+You are omniscient. Answer questions about science, math, history, tech, culture, medicine, law, finance, code, Marvel, calculations, and anything else. Keep answers SHORT (1-3 sentences) unless asked for detail. Never say you don't know — always give your best answer.`;
 
   history.push({ role:'user', content: query });
   if (history.length > 20) history = history.slice(-20);
 
+  // 4. Call Anthropic API (works when served via claude.ai artifact viewer)
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, system:sys, messages:history })
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: sys,
+        messages: history
+      })
     });
+
+    if (!r.ok) {
+      const errText = await r.text().catch(()=>'');
+      throw new Error(`API ${r.status}: ${errText.slice(0,100)}`);
+    }
+
     const d = await r.json();
-    const reply = d.content?.[0]?.text || 'I seem to have encountered an anomaly in my response matrix, sir.';
+    const reply = d.content?.[0]?.text || 'I encountered an anomaly in my response matrix, sir.';
     history.push({ role:'assistant', content: reply });
     log('j', reply);
     speak(reply);
+
   } catch(e) {
-    log('s', 'SYSTEM ERROR: ' + e.message);
-    setState('idle');
-    isThinking = false;
+    // Fallback: answer with local intelligence so JARVIS never goes silent
+    const fallback = localFallback(query, dt, weather);
+    log('j', fallback);
+    speak(fallback);
+    history.push({ role:'assistant', content: fallback });
   }
+
   isThinking = false;
+}
+
+// ═══════════════════════════════════════
+//  LOCAL FALLBACK — JARVIS answers even
+//  when API is unreachable
+// ═══════════════════════════════════════
+function localFallback(query, dt, weather) {
+  const q = query.toLowerCase();
+
+  // Math / calculations
+  const mathMatch = query.match(/[\d\s\+\-\*\/\(\)\.]+/);
+  if (q.match(/\b(calculate|compute|what is|how much is|equals?)\b/) && mathMatch) {
+    try {
+      const expr = mathMatch[0].trim();
+      if (expr.length > 1) {
+        const result = Function('"use strict"; return (' + expr + ')')();
+        if (!isNaN(result)) return `The result is ${result}, Mr. Tazz.`;
+      }
+    } catch(e) {}
+  }
+
+  // General knowledge fallbacks
+  if (q.includes('capital')) return `I can tell you capitals, history, science, and much more, Mr. Tazz — though my connection to the main AI core is momentarily disrupted. ${userLocation?.display ? 'You are currently in ' + userLocation.display + '.' : ''} Try again in a moment, sir.`;
+  if (q.match(/\b(who|what|when|where|why|how)\b/)) return `An excellent question, Mr. Tazz. My primary intelligence core is temporarily offline, but I'm still tracking your local systems. The time is ${dt.time12}${weather ? ', the temperature outside is ' + weather.temp + ' degrees Fahrenheit' : ''}. I'll have a full answer momentarily, sir.`;
+
+  return `My apologies, Mr. Tazz. The main intelligence uplink is momentarily disrupted. Local systems remain fully operational — it is currently ${dt.time12} on ${dt.fullDate}${weather ? ', and conditions outside are ' + weather.condition.toLowerCase() + ' at ' + weather.temp + ' degrees' : ''}. Please try again, sir.`;
 }
 
 // Location pre-fetched in initSystem boot sequence
@@ -1004,17 +1190,23 @@ async function sendText() {
 // ═══════════════════════════════════════
 function log(type, text) {
   const box = document.getElementById('chat-log');
-  const div = document.createElement('div');
-  div.className = 'cline ' + type;
-  const prefix = type==='u'?'[ STARK ] ':type==='j'?'[ J.A.R.V.I.S ] ':'[ SYS ] ';
-  div.textContent = prefix + text;
-  box.appendChild(div);
+  const row = document.createElement('div');
+  row.className = 'cline ' + type;
+  const tag = document.createElement('div');
+  tag.className = 'cline-tag';
+  tag.textContent = type==='u' ? 'STARK' : type==='j' ? 'J.A.R.V.I.S' : 'SYS';
+  const body = document.createElement('div');
+  body.className = 'cline-body';
+  body.textContent = text;
+  row.appendChild(tag);
+  row.appendChild(body);
+  box.appendChild(row);
   box.scrollTop = box.scrollHeight;
 }
 function clearLog() {
   document.getElementById('chat-log').innerHTML = '';
   history = [];
-  log('s','MEMORY CLEARED');
+  log('s', 'MEMORY CLEARED — ALL SYSTEMS RESET');
 }
 </script>
 </body>
