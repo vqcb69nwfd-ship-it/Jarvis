@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --blue:#0044ff;
+  --cyan:#00e5ff;
+  --cyan2:#00bcd4;
+  --dark:#000820;
+  --mid:#001240;
+  --glow:rgba(0,229,255,0.18);
+  --dim:rgba(0,180,220,0.45);
+}
+
+body{
+  background:var(--dark);
+  color:var(--cyan);
+  font-family:'Orbitron',monospace;
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+}
+
+/* ── Deep blue radial background ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% 50%,#001a5e 0%,#000820 70%);
+  z-index:0;
+}
+
+/* ── Grid overlay ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(0,100,200,0.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,100,200,0.07) 1px,transparent 1px);
+  background-size:50px 50px;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ── Top title ── */
+.top-title{
+  position:relative;z-index:10;
+  text-align:center;
+  padding:14px 0 0;
+  letter-spacing:.35em;
+  font-size:.85rem;
+  font-weight:700;
+  color:var(--cyan);
+  text-shadow:0 0 18px var(--cyan),0 0 40px rgba(0,229,255,0.4);
+}
+.top-subtitle{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.52rem;
+  letter-spacing:.15em;
+  color:var(--dim);
+  margin-top:3px;
+}
+
+/* ── Corner brackets ── */
+.corner{position:fixed;z-index:5;width:48px;height:48px;}
+.corner svg{width:100%;height:100%;}
+.c-tl{top:10px;left:10px;}
+.c-tr{top:10px;right:10px;transform:scaleX(-1);}
+.c-bl{bottom:10px;left:10px;transform:scaleY(-1);}
+.c-br{bottom:10px;right:10px;transform:scale(-1);}
+
+/* ── Horizontal rule lines ── */
+.hline{
+  position:fixed;z-index:5;
+  left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--dim) 20%,var(--dim) 80%,transparent);
+}
+.hline-top{top:72px;}
+.hline-bot{bottom:120px;}
+
+/* ── RADAR ── */
+.radar-wrap{
+  position:relative;z-index:10;
+  margin-top:6px;
+  flex:1;
+  display:flex;align-items:center;justify-content:center;
+}
+
+canvas#radar{
+  display:block;
+  filter:drop-shadow(0 0 30px rgba(0,180,255,0.5));
+}
+
+/* ── Center label ── */
+.center-label{
+  position:absolute;
+  font-size:.6rem;
+  letter-spacing:.3em;
+  color:rgba(0,229,255,0.6);
+  text-align:center;
+  pointer-events:none;
+  text-shadow:0 0 10px var(--cyan);
+}
+
+/* ── State indicator ── */
+.state-badge{
+  position:absolute;
+  bottom:-30px;
+  left:50%;transform:translateX(-50%);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.6rem;
+  letter-spacing:.2em;
+  padding:4px 16px;
+  border:1px solid var(--dim);
+  color:var(--dim);
+  transition:all .3s;
+  white-space:nowrap;
+}
+.state-badge.listening{
+  color:#39ff14;border-color:#39ff14;
+  text-shadow:0 0 10px #39ff14;
+  box-shadow:0 0 12px rgba(57,255,20,0.3);
+}
+.state-badge.speaking{
+  color:var(--cyan);border-color:var(--cyan);
+  text-shadow:0 0 10px var(--cyan);
+  box-shadow:0 0 12px rgba(0,229,255,0.4);
+}
+.state-badge.thinking{
+  color:#f5a623;border-color:#f5a623;
+  text-shadow:0 0 10px #f5a623;
+}
+
+/* ── Bottom panel ── */
+.bottom-panel{
+  position:relative;z-index:10;
+  width:100%;max-width:900px;
+  padding:0 20px 14px;
+}
+
+/* ── Waveform ── */
+.waveform-row{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:10px;
+}
+.waveform-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.55rem;
+  letter-spacing:.18em;
+  color:var(--dim);
+  white-space:nowrap;
+}
+canvas#wave{
+  flex:1;height:38px;
+  display:block;
+}
+
+/* ── Chat log ── */
+.chat-log{
+  background:rgba(0,10,40,0.7);
+  border:1px solid rgba(0,150,200,0.2);
+  border-radius:2px;
+  height:88px;
+  overflow-y:auto;
+  padding:8px 12px;
+  margin-bottom:10px;
+  backdrop-filter:blur(8px);
+}
+.chat-log::-webkit-scrollbar{width:3px;}
+.chat-log::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
+
+.cline{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.65rem;
+  line-height:1.7;
+  animation:fadein .3s ease;
+}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.cline.u{color:#f5d080;}
+.cline.j{color:var(--cyan);}
+.cline.s{color:rgba(0,150,200,0.5);}
+
+/* ── Input row ── */
+.input-row{
+  display:flex;gap:8px;align-items:center;
+}
+.input-row input{
+  flex:1;
+  background:rgba(0,10,40,0.8);
+  border:1px solid rgba(0,150,200,0.3);
+  border-radius:2px;
+  color:var(--cyan);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.72rem;
+  padding:8px 12px;
+  outline:none;
+  transition:border-color .2s;
+  letter-spacing:.05em;
+}
+.input-row input:focus{border-color:var(--cyan);}
+.input-row input::placeholder{color:rgba(0,150,200,0.3);}
+
+.btn{
+  font-family:'Orbitron',monospace;
+  font-size:.52rem;
+  font-weight:700;
+  letter-spacing:.12em;
+  padding:8px 14px;
+  border:1px solid var(--dim);
+  border-radius:2px;
+  background:transparent;
+  color:var(--dim);
+  cursor:pointer;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.btn:hover,.btn.active{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  box-shadow:0 0 12px var(--glow);
+}
+.btn.mic-btn{
+  border-color:rgba(57,255,20,0.4);
+  color:rgba(57,255,20,0.7);
+  font-size:.6rem;
+  padding:8px 12px;
+}
+.btn.mic-btn.hot{
+  border-color:#39ff14;
+  color:#39ff14;
+  box-shadow:0 0 16px rgba(57,255,20,0.5);
+  animation:mic-pulse 1s ease-in-out infinite;
+}
+@keyframes mic-pulse{
+  0%,100%{box-shadow:0 0 10px rgba(57,255,20,0.4);}
+  50%{box-shadow:0 0 24px rgba(57,255,20,0.8);}
+}
+
+/* ── Setup overlay ── */
+#setup-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,4,20,0.96);
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);
+}
+.setup-box{
+  width:min(480px,92vw);
+  border:1px solid rgba(0,150,200,0.3);
+  background:rgba(0,10,40,0.9);
+  padding:32px;
+}
+.setup-box h2{
+  font-size:.85rem;
+  letter-spacing:.25em;
+  color:var(--cyan);
+  text-shadow:0 0 16px var(--cyan);
+  margin-bottom:6px;
+}
+.setup-box p{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.65rem;
+  color:var(--dim);
+  line-height:1.7;
+  margin-bottom:18px;
+}
+.setup-box input{
+  width:100%;
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(0,150,200,0.3);
+  border-radius:2px;
+  color:var(--cyan);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.72rem;
+  padding:10px 14px;
+  outline:none;
+  margin-bottom:10px;
+}
+.setup-box input:focus{border-color:var(--cyan);}
+.setup-box input::placeholder{color:rgba(0,150,200,0.3);}
+.setup-row{display:flex;gap:8px;margin-top:6px;}
+.btn-primary{
+  flex:1;
+  font-family:'Orbitron',monospace;
+  font-size:.6rem;font-weight:700;
+  letter-spacing:.15em;
+  padding:11px;
+  background:linear-gradient(135deg,#0044cc,#00aaff);
+  border:none;border-radius:2px;
+  color:#000;cursor:pointer;
+  transition:all .2s;
+}
+.btn-primary:hover{box-shadow:0 0 20px rgba(0,150,255,0.6);}
+.setup-skip{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.6rem;
+  color:var(--dim);
+  text-align:center;
+  margin-top:14px;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.setup-skip:hover{color:var(--cyan);}
+</style>
+</head>
+<body>
+
+<!-- Setup Overlay -->
+<div id="setup-overlay">
+  <div class="setup-box">
+    <h2>J.A.R.V.I.S — INITIALIZATION</h2>
+    <p>Provide your GitHub Personal Access Token (repo scope) to enable repository intelligence. Your token is stored locally only.<br><br>Then say <strong style="color:#00e5ff">"Hey Jarvis"</strong> to wake me at any time.</p>
+    <input type="password" id="s-token" placeholder="GitHub Token  (ghp_xxxx…)  — optional"/>
+    <input type="text" id="s-repo" placeholder="Repository  (owner/repo)  — optional"/>
+    <div class="setup-row">
+      <button class="btn-primary" onclick="initSystem()">INITIALIZE SYSTEM</button>
+    </div>
+    <div class="setup-skip" onclick="initSystem()">Skip — use voice only</div>
+  </div>
+</div>
+
+<!-- Corner brackets -->
+<div class="corner c-tl"><svg viewBox="0 0 48 48"><path d="M2 46 L2 2 L46 2" fill="none" stroke="rgba(0,180,220,0.5)" stroke-width="1.5"/></svg></div>
+<div class="corner c-tr"><svg viewBox="0 0 48 48"><path d="M2 46 L2 2 L46 2" fill="none" stroke="rgba(0,180,220,0.5)" stroke-width="1.5"/></svg></div>
+<div class="corner c-bl"><svg viewBox="0 0 48 48"><path d="M2 46 L2 2 L46 2" fill="none" stroke="rgba(0,180,220,0.5)" stroke-width="1.5"/></svg></div>
+<div class="corner c-br"><svg viewBox="0 0 48 48"><path d="M2 46 L2 2 L46 2" fill="none" stroke="rgba(0,180,220,0.5)" stroke-width="1.5"/></svg></div>
+
+<div class="hline hline-top"></div>
+<div class="hline hline-bot"></div>
+
+<!-- Title -->
+<div class="top-title">
+  J.A.R.V.I.S
+  <div class="top-subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM &nbsp;·&nbsp; GITHUB MODULE &nbsp;·&nbsp; VOICE ACTIVATED</div>
+</div>
+
+<!-- Radar -->
+<div class="radar-wrap">
+  <canvas id="radar"></canvas>
+  <div class="center-label" id="center-label">J.A.R.V.I.S</div>
+  <div class="state-badge" id="state-badge">STANDBY — SAY "HEY JARVIS"</div>
+</div>
+
+<!-- Bottom -->
+<div class="bottom-panel">
+  <div class="waveform-row">
+    <span class="waveform-label" id="wave-label">● SILENT</span>
+    <canvas id="wave"></canvas>
+    <span class="waveform-label" id="clock-el">--:--:--</span>
+  </div>
+
+  <div class="chat-log" id="chat-log"></div>
+
+  <div class="input-row">
+    <button class="btn mic-btn" id="mic-btn" onclick="toggleMic()">🎤 MIC</button>
+    <input type="text" id="txt-input" placeholder='Say "Hey Jarvis" or type here… (Enter to send)' onkeydown="handleKey(event)"/>
+    <button class="btn" onclick="sendText()">SEND</button>
+    <button class="btn" onclick="clearLog()">CLR</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let ghToken = localStorage.getItem('j_tok') || '';
+let currentRepo = localStorage.getItem('j_repo') || '';
+let history = [];
+let isThinking = false;
+let micActive = false;
+let recognition = null;
+let audioCtx = null;
+let analyser = null;
+let micStream = null;
+let isSpeaking = false;
+
+// ── JARVIS state: idle | listening | thinking | speaking
+let jarvisState = 'idle';
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+async function initSystem() {
+  const tok = document.getElementById('s-token').value.trim();
+  const rep = document.getElementById('s-repo').value.trim();
+  if (tok) { ghToken = tok; localStorage.setItem('j_tok', tok); }
+  if (rep && rep.includes('/')) { currentRepo = rep; localStorage.setItem('j_repo', rep); }
+  document.getElementById('setup-overlay').style.display = 'none';
+
+  const dt = getRealDateTime();
+  log('s', `SYSTEMS ONLINE — ${dt.fullDate} — ${dt.time12} — ${dt.timezone}`);
+  if (currentRepo) log('s', `GITHUB TARGET: ${currentRepo.toUpperCase()}`);
+  log('s', `ACQUIRING LOCATION…`);
+
+  startMic();
+  const loc = await getLocation();
+  if (loc) {
+    log('s', `LOCATION LOCKED: ${loc.display}`);
+    const w = await getWeather(loc.latitude, loc.longitude);
+    if (w) log('s', `WEATHER: ${w.summary}`);
+  } else {
+    log('s', `LOCATION UNAVAILABLE — ALLOW BROWSER LOCATION FOR FULL AWARENESS`);
+  }
+  log('s', `ALL SYSTEMS NOMINAL — SAY "HEY JARVIS" TO ENGAGE`);
+}
+
+// ═══════════════════════════════════════
+//  CLOCK
+// ═══════════════════════════════════════
+setInterval(()=>{
+  document.getElementById('clock-el').textContent = new Date().toTimeString().slice(0,8);
+},1000);
+
+// ═══════════════════════════════════════
+//  RADAR CANVAS
+// ═══════════════════════════════════════
+const radar = document.getElementById('radar');
+const rc = radar.getContext('2d');
+let R, sweep = 0, blips = [];
+
+function sizeRadar() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const avail = Math.min(vw * 0.85, vh * 0.52, 520);
+  R = avail / 2;
+  radar.width = avail;
+  radar.height = avail;
+  const lbl = document.getElementById('center-label');
+  lbl.style.fontSize = (R * 0.07) + 'px';
+}
+sizeRadar();
+window.addEventListener('resize', sizeRadar);
+
+function drawRadar() {
+  const cx = R, cy = R;
+  rc.clearRect(0, 0, R*2, R*2);
+
+  // ── Outer dark fill
+  rc.beginPath();
+  rc.arc(cx, cy, R*0.96, 0, Math.PI*2);
+  rc.fillStyle = 'rgba(0,5,30,0.85)';
+  rc.fill();
+
+  // ── Rings
+  const ringAlphas = [0.12, 0.18, 0.22, 0.30, 0.40];
+  const ringR = [0.25, 0.42, 0.58, 0.75, 0.96];
+  ringR.forEach((r, i) => {
+    rc.beginPath();
+    rc.arc(cx, cy, R*r, 0, Math.PI*2);
+    rc.strokeStyle = `rgba(0,180,220,${ringAlphas[i]})`;
+    rc.lineWidth = i === 4 ? 1.5 : 0.8;
+    rc.stroke();
+  });
+
+  // ── Cross hairs
+  rc.strokeStyle = 'rgba(0,150,200,0.2)';
+  rc.lineWidth = 0.8;
+  [-1,-0.5,0,0.5,1].forEach(t => {
+    rc.beginPath(); rc.moveTo(cx + R*t, cy - R*0.96); rc.lineTo(cx + R*t, cy + R*0.96); rc.stroke();
+    rc.beginPath(); rc.moveTo(cx - R*0.96, cy + R*t); rc.lineTo(cx + R*0.96, cy + R*t); rc.stroke();
+  });
+
+  // ── Tick marks (outer ring)
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const len = i % 6 === 0 ? 0.09 : i % 3 === 0 ? 0.055 : 0.03;
+    const r0 = R * 0.96, r1 = R * (0.96 - len);
+    rc.beginPath();
+    rc.moveTo(cx + Math.cos(a)*r0, cy + Math.sin(a)*r0);
+    rc.lineTo(cx + Math.cos(a)*r1, cy + Math.sin(a)*r1);
+    rc.strokeStyle = i % 6 === 0 ? 'rgba(0,200,240,0.6)' : 'rgba(0,150,200,0.3)';
+    rc.lineWidth = i % 6 === 0 ? 1.2 : 0.6;
+    rc.stroke();
+  }
+
+  // ── Sweep gradient
+  const grad = rc.createConicalGradient ? null : null; // fallback manual
+  const sweepGrad = rc.createConicGradient
+    ? rc.createConicGradient(sweep, cx, cy)
+    : null;
+
+  if (sweepGrad) {
+    sweepGrad.addColorStop(0, 'rgba(0,229,255,0.0)');
+    sweepGrad.addColorStop(0.08, 'rgba(0,229,255,0.22)');
+    sweepGrad.addColorStop(0.18, 'rgba(0,100,180,0.06)');
+    sweepGrad.addColorStop(1, 'rgba(0,229,255,0.0)');
+    rc.beginPath();
+    rc.moveTo(cx, cy);
+    rc.arc(cx, cy, R*0.94, 0, Math.PI*2);
+    rc.fillStyle = sweepGrad;
+    rc.fill();
+  }
+
+  // ── Sweep line
+  rc.beginPath();
+  rc.moveTo(cx, cy);
+  rc.lineTo(cx + Math.cos(sweep)*R*0.94, cy + Math.sin(sweep)*R*0.94);
+  rc.strokeStyle = 'rgba(0,229,255,0.9)';
+  rc.lineWidth = 1.5;
+  rc.shadowColor = '#00e5ff';
+  rc.shadowBlur = 10;
+  rc.stroke();
+  rc.shadowBlur = 0;
+
+  // ── Blips (fade over time)
+  const now = Date.now();
+  blips = blips.filter(b => now - b.t < 2500);
+  blips.forEach(b => {
+    const age = (now - b.t) / 2500;
+    const alpha = (1 - age) * 0.9;
+    rc.beginPath();
+    rc.arc(b.x, b.y, 3, 0, Math.PI*2);
+    rc.fillStyle = `rgba(0,229,255,${alpha})`;
+    rc.shadowColor = '#00e5ff';
+    rc.shadowBlur = 8;
+    rc.fill();
+    rc.shadowBlur = 0;
+  });
+
+  // ── Add blips on sweep passing a random point
+  if (Math.random() < 0.04) {
+    const a2 = Math.random()*Math.PI*2;
+    const r2 = Math.random()*0.7 + 0.15;
+    blips.push({ x: cx + Math.cos(a2)*R*r2, y: cy + Math.sin(a2)*R*r2, t: Date.now() });
+  }
+
+  // ── Speaking pulse
+  if (jarvisState === 'speaking' || jarvisState === 'thinking') {
+    const pulseR = R * 0.22 + Math.sin(Date.now()*0.006)*R*0.05;
+    rc.beginPath();
+    rc.arc(cx, cy, pulseR, 0, Math.PI*2);
+    rc.strokeStyle = jarvisState === 'speaking' ? 'rgba(0,229,255,0.6)' : 'rgba(245,166,35,0.5)';
+    rc.lineWidth = 1.5;
+    rc.stroke();
+  }
+
+  // ── Arc highlight (top-right, like in the photo)
+  rc.beginPath();
+  rc.arc(cx, cy, R*0.96, -Math.PI*0.6, -Math.PI*0.05);
+  rc.strokeStyle = 'rgba(0,229,255,0.7)';
+  rc.lineWidth = 2.5;
+  rc.shadowColor = '#00e5ff';
+  rc.shadowBlur = 12;
+  rc.stroke();
+  rc.shadowBlur = 0;
+
+  sweep += 0.018;
+  requestAnimationFrame(drawRadar);
+}
+drawRadar();
+
+// ═══════════════════════════════════════
+//  WAVEFORM CANVAS
+// ═══════════════════════════════════════
+const wc = document.getElementById('wave');
+const wx = wc.getContext('2d');
+
+function sizeWave() {
+  wc.width = wc.clientWidth * devicePixelRatio;
+  wc.height = wc.clientHeight * devicePixelRatio;
+  wx.scale(devicePixelRatio, devicePixelRatio);
+}
+sizeWave();
+window.addEventListener('resize', sizeWave);
+
+function drawWave() {
+  const W = wc.clientWidth, H = wc.clientHeight;
+  wx.clearRect(0, 0, W, H);
+  wx.strokeStyle = 'rgba(0,180,220,0.25)';
+  wx.lineWidth = 1;
+  wx.beginPath(); wx.moveTo(0, H/2); wx.lineTo(W, H/2); wx.stroke();
+
+  if (analyser && micActive) {
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(buf);
+    wx.beginPath();
+    wx.strokeStyle = isSpeaking ? 'rgba(0,229,255,0.9)' : 'rgba(57,255,20,0.8)';
+    wx.lineWidth = 1.5;
+    wx.shadowColor = isSpeaking ? '#00e5ff' : '#39ff14';
+    wx.shadowBlur = 6;
+    for (let i = 0; i < buf.length; i++) {
+      const x = (i / buf.length) * W;
+      const y = ((buf[i] / 128) - 1) * (H * 0.45) + H / 2;
+      i === 0 ? wx.moveTo(x, y) : wx.lineTo(x, y);
+    }
+    wx.stroke();
+    wx.shadowBlur = 0;
+  } else if (isSpeaking) {
+    // Animated speaking wave
+    wx.beginPath();
+    wx.strokeStyle = 'rgba(0,229,255,0.75)';
+    wx.lineWidth = 1.5;
+    wx.shadowColor = '#00e5ff';
+    wx.shadowBlur = 6;
+    for (let i = 0; i <= W; i++) {
+      const t = Date.now() * 0.003;
+      const y = H/2 + Math.sin(i*0.08 + t)*8 + Math.sin(i*0.03 + t*1.3)*5;
+      i === 0 ? wx.moveTo(i, y) : wx.lineTo(i, y);
+    }
+    wx.stroke();
+    wx.shadowBlur = 0;
+  }
+
+  requestAnimationFrame(drawWave);
+}
+drawWave();
+
+// ═══════════════════════════════════════
+//  MICROPHONE + AUDIO ANALYSIS
+// ═══════════════════════════════════════
+async function startMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    audioCtx.createMediaStreamSource(micStream).connect(analyser);
+    micActive = true;
+    document.getElementById('mic-btn').classList.add('hot');
+    document.getElementById('wave-label').textContent = '● LIVE';
+    document.getElementById('wave-label').style.color = '#39ff14';
+    startRecognition();
+  } catch(e) {
+    log('s', 'MIC ACCESS DENIED — USE TEXT INPUT OR ALLOW MICROPHONE');
+  }
+}
+
+function toggleMic() {
+  if (!micActive) { startMic(); return; }
+  if (recognition) { recognition.stop(); recognition = null; }
+  micActive = false;
+  document.getElementById('mic-btn').classList.remove('hot');
+  document.getElementById('wave-label').textContent = '● SILENT';
+  document.getElementById('wave-label').style.color = '';
+}
+
+// ═══════════════════════════════════════
+//  SPEECH RECOGNITION
+// ═══════════════════════════════════════
+function startRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { log('s','SPEECH RECOGNITION NOT SUPPORTED IN THIS BROWSER'); return; }
+
+  recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  let wakeDetected = false;
+  let wakeTimer = null;
+  let fullTranscript = '';
+
+  recognition.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    const heard = (final + interim).toLowerCase().trim();
+
+    // Wake word check
+    if (!wakeDetected) {
+      if (heard.includes('hey jarvis') || heard.includes('jarvis') || heard.includes('hey jarvice') || heard.includes('ok jarvis')) {
+        wakeDetected = true;
+        fullTranscript = '';
+        setState('listening');
+        speak("Hello Mr. Tazz, how can I help you?", true); // immediate greeting, then keep listening
+        clearTimeout(wakeTimer);
+        // After greeting, wait for command
+        wakeTimer = setTimeout(() => {
+          if (wakeDetected && !isThinking) {
+            wakeDetected = false;
+            setState('idle');
+          }
+        }, 12000);
+        return;
+      }
+    }
+
+    if (wakeDetected && !isThinking) {
+      // Show interim in badge
+      if (interim) {
+        document.getElementById('state-badge').textContent = '🎤 ' + interim.slice(-50);
+      }
+      if (final) {
+        fullTranscript += ' ' + final;
+        const cmd = fullTranscript.replace(/hey jarvis/gi,'').trim();
+        if (cmd.length > 2) {
+          wakeDetected = false;
+          clearTimeout(wakeTimer);
+          processVoiceCommand(cmd);
+        }
+      }
+    }
+  };
+
+  recognition.onend = () => {
+    if (micActive) setTimeout(() => startRecognition(), 300);
+  };
+  recognition.onerror = (e) => {
+    if (e.error !== 'no-speech') log('s', 'SPEECH ERROR: ' + e.error);
+    if (micActive) setTimeout(() => startRecognition(), 500);
+  };
+
+  recognition.start();
+}
+
+// ═══════════════════════════════════════
+//  STATE MANAGEMENT
+// ═══════════════════════════════════════
+function setState(s) {
+  jarvisState = s;
+  const badge = document.getElementById('state-badge');
+  const lbl = document.getElementById('center-label');
+  badge.className = 'state-badge';
+  if (s === 'idle') {
+    badge.textContent = 'STANDBY — SAY "HEY JARVIS"';
+    lbl.textContent = 'J.A.R.V.I.S';
+  } else if (s === 'listening') {
+    badge.classList.add('listening');
+    badge.textContent = '● LISTENING…';
+    lbl.textContent = 'LISTENING';
+  } else if (s === 'thinking') {
+    badge.classList.add('thinking');
+    badge.textContent = '⚡ PROCESSING…';
+    lbl.textContent = 'THINKING';
+  } else if (s === 'speaking') {
+    badge.classList.add('speaking');
+    badge.textContent = '◈ SPEAKING';
+    lbl.textContent = 'SPEAKING';
+  }
+}
+
+// ═══════════════════════════════════════
+//  TEXT-TO-SPEECH
+// ═══════════════════════════════════════
+function speak(text, keepListening = false) {
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/\*\*/g,'').replace(/`/g,'').replace(/#/g,'').slice(0,400);
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.rate = 0.92;
+  utt.pitch = 0.85;
+  utt.volume = 1;
+
+  // Try to pick a deep/British voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v=>v.name.toLowerCase().includes('daniel')) ||
+                    voices.find(v=>v.name.toLowerCase().includes('alex')) ||
+                    voices.find(v=>v.lang==='en-GB') ||
+                    voices.find(v=>v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+
+  utt.onstart = () => { isSpeaking = true; setState('speaking'); };
+  utt.onend = () => {
+    isSpeaking = false;
+    if (!keepListening) setState('idle');
+    else setState('listening');
+  };
+  window.speechSynthesis.speak(utt);
+}
+
+// Load voices (some browsers need this)
+window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+// ═══════════════════════════════════════
+//  GITHUB
+// ═══════════════════════════════════════
+async function ghFetch(path) {
+  if (!ghToken) return null;
+  try {
+    const r = await fetch(`https://api.github.com${path}`, {
+      headers: { 'Authorization': `Bearer ${ghToken}`, 'Accept': 'application/vnd.github+json' }
+    });
+    if (!r.ok) return { error: r.status };
+    return r.json();
+  } catch(e) { return { error: e.message }; }
+}
+
+async function gatherContext(q) {
+  if (!currentRepo || !ghToken) return '';
+  const ql = q.toLowerCase();
+  let ctx = '';
+  const [info, issues, prs, commits, langs] = await Promise.all([
+    ghFetch(`/repos/${currentRepo}`),
+    ql.match(/issue|bug|problem|brief|anal/) ? ghFetch(`/repos/${currentRepo}/issues?state=open&per_page=15`) : null,
+    ql.match(/pull|pr|merge|brief/) ? ghFetch(`/repos/${currentRepo}/pulls?state=open&per_page=8`) : null,
+    ql.match(/commit|recent|history|brief|activ/) ? ghFetch(`/repos/${currentRepo}/commits?per_page=10`) : null,
+    ql.match(/language|stack|tech|brief|arch/) ? ghFetch(`/repos/${currentRepo}/languages`) : null,
+  ]);
+  if (info && !info.error) ctx += `REPO: ${info.full_name} | ${info.description||''} | Stars:${info.stargazers_count} Forks:${info.forks_count} Issues:${info.open_issues_count} | Lang:${info.language} | Pushed:${info.pushed_at?.slice(0,10)}\n`;
+  if (langs && !langs.error) { const tot=Object.values(langs).reduce((a,b)=>a+b,0); ctx += `LANGS: ${Object.entries(langs).map(([l,b])=>`${l}:${(b/tot*100).toFixed(0)}%`).join(' ')}\n`; }
+  if (issues && !issues.error) { ctx += `ISSUES: ${issues.filter(i=>!i.pull_request).slice(0,8).map(i=>`#${i.number} ${i.title}`).join(' | ')}\n`; }
+  if (prs && !prs.error && prs.length) { ctx += `OPEN PRs: ${prs.map(p=>`#${p.number} ${p.title}`).join(' | ')}\n`; }
+  if (commits && !commits.error) { ctx += `COMMITS: ${commits.slice(0,6).map(c=>`${c.sha?.slice(0,6)} ${c.commit?.message?.split('\n')[0]?.slice(0,50)}`).join(' | ')}\n`; }
+  return ctx;
+}
+
+// ═══════════════════════════════════════
+//  WORLD AWARENESS — DATE / TIME / LOCATION / WEATHER
+// ═══════════════════════════════════════
+let userLocation = null;
+let weatherCache = null;
+let weatherCacheTime = 0;
+
+function getRealDateTime() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return {
+    fullDate: `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`,
+    time12: `${h12}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`,
+    time24: `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`,
+    day: days[now.getDay()],
+    month: months[now.getMonth()],
+    date: now.getDate(),
+    year: now.getFullYear(),
+    hour: h,
+    minute: m,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timestamp: now.toISOString()
+  };
+}
+
+async function getLocation() {
+  if (userLocation) return userLocation;
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) { resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        userLocation = { latitude, longitude, raw: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` };
+        // Reverse geocode with free API
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
+          const d = await r.json();
+          userLocation.city = d.address?.city || d.address?.town || d.address?.village || 'Unknown';
+          userLocation.state = d.address?.state || '';
+          userLocation.country = d.address?.country || '';
+          userLocation.display = `${userLocation.city}${userLocation.state?', '+userLocation.state:''}, ${userLocation.country}`;
+        } catch(e) { userLocation.display = userLocation.raw; }
+        resolve(userLocation);
+      },
+      () => resolve(null),
+      { timeout: 5000 }
+    );
+  });
+}
+
+async function getWeather(lat, lon) {
+  const now = Date.now();
+  if (weatherCache && now - weatherCacheTime < 600000) return weatherCache;
+  try {
+    // Open-Meteo — free, no key required
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto`);
+    const d = await r.json();
+    const c = d.current;
+    const codes = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Moderate drizzle',55:'Dense drizzle',61:'Slight rain',63:'Moderate rain',65:'Heavy rain',71:'Slight snow',73:'Moderate snow',75:'Heavy snow',80:'Slight showers',81:'Moderate showers',82:'Violent showers',95:'Thunderstorm',99:'Thunderstorm with hail'};
+    weatherCache = {
+      temp: Math.round(c.temperature_2m),
+      feelsLike: Math.round(c.apparent_temperature),
+      humidity: c.relative_humidity_2m,
+      wind: Math.round(c.wind_speed_10m),
+      condition: codes[c.weather_code] || 'Unknown',
+      precip: c.precipitation,
+      summary: `${Math.round(c.temperature_2m)}°F, ${codes[c.weather_code]||'Unknown'}, feels like ${Math.round(c.apparent_temperature)}°F, humidity ${c.relative_humidity_2m}%, wind ${Math.round(c.wind_speed_10m)} mph`
+    };
+    weatherCacheTime = now;
+    return weatherCache;
+  } catch(e) { return null; }
+}
+
+// ═══════════════════════════════════════
+//  AI CALL — FULL KNOWLEDGE ENGINE
+// ═══════════════════════════════════════
+async function askJarvis(query) {
+  setState('thinking');
+  isThinking = true;
+
+  // Gather everything in parallel
+  const ql = query.toLowerCase();
+  const needsLocation = ql.match(/location|where am i|weather|city|country|temperature|forecast|near me|local/);
+  const needsGithub = ql.match(/repo|github|commit|issue|pull|branch|code|star|fork|contributor/);
+
+  const [dt, loc, ghCtx] = await Promise.all([
+    Promise.resolve(getRealDateTime()),
+    needsLocation ? getLocation() : Promise.resolve(userLocation),
+    needsGithub ? gatherContext(query) : Promise.resolve('')
+  ]);
+
+  // Weather if we have location
+  let weather = null;
+  if (loc && (needsLocation || ql.includes('weather'))) {
+    weather = await getWeather(loc.latitude, loc.longitude);
+  }
+
+  // Build rich system context
+  const sys = `You are J.A.R.V.I.S — Just A Rather Very Intelligent System. You are Tony Stark's personal AI, now serving Mr. Tazz. You are calm, precise, highly intelligent, and occasionally sardonic. You always address the user as "Mr. Tazz" or "sir."
+
+━━━ REAL-TIME INTELLIGENCE FEED ━━━
+
+📅 CURRENT DATE & TIME:
+- Full date: ${dt.fullDate}
+- Time: ${dt.time12} (${dt.time24})
+- Day: ${dt.day}
+- Timezone: ${dt.timezone}
+- ISO timestamp: ${dt.timestamp}
+
+📍 USER LOCATION:
+${loc ? `- Coordinates: ${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}
+- City/Area: ${loc.display || loc.raw}` : '- Location not available (user has not granted permission)'}
+
+🌤️ CURRENT WEATHER:
+${weather ? `- Temperature: ${weather.temp}°F (feels like ${weather.feelsLike}°F)
+- Conditions: ${weather.condition}
+- Humidity: ${weather.humidity}%
+- Wind: ${weather.wind} mph
+- Precipitation: ${weather.precip} in` : loc ? '- Weather data temporarily unavailable' : '- Weather requires location access'}
+
+💻 GITHUB INTELLIGENCE:
+${currentRepo ? `- Active Repository: ${currentRepo}` : '- No repository locked in'}
+${ghCtx || '(No live GitHub data for this query)'}
+
+━━━ CAPABILITY MATRIX ━━━
+You know EVERYTHING. You can answer questions about:
+- Current date, time, day of week, time until events
+- User's exact location and nearby information
+- Live weather conditions and forecasts  
+- GitHub repositories, code, commits, issues, PRs
+- Science, math, history, technology, culture, medicine, law, finance
+- Programming, debugging, code review, architecture
+- News and world events up to your training cutoff (June 2025)
+- Calculations, conversions, unit math
+- Writing, brainstorming, analysis, planning
+- Iron Man / Marvel lore (you are JARVIS after all)
+
+━━━ RESPONSE STYLE ━━━
+- Keep voice responses SHORT — 1-3 sentences max unless detail is requested
+- Use "Mr. Tazz" or "sir" naturally
+- Be confident — never say "I don't know", find the best answer
+- For time/date questions, answer DIRECTLY using the real data above
+- For weather, answer DIRECTLY using the weather data above
+- For location, answer DIRECTLY using location data above
+- Format numbers cleanly and speak them naturally
+- Slight dry wit is encouraged`;
+
+  history.push({ role:'user', content: query });
+  if (history.length > 20) history = history.slice(-20);
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, system:sys, messages:history })
+    });
+    const d = await r.json();
+    const reply = d.content?.[0]?.text || 'I seem to have encountered an anomaly in my response matrix, sir.';
+    history.push({ role:'assistant', content: reply });
+    log('j', reply);
+    speak(reply);
+  } catch(e) {
+    log('s', 'SYSTEM ERROR: ' + e.message);
+    setState('idle');
+    isThinking = false;
+  }
+  isThinking = false;
+}
+
+// Location pre-fetched in initSystem boot sequence
+
+async function processVoiceCommand(cmd) {
+  log('u', cmd);
+  await askJarvis(cmd);
+}
+
+// ═══════════════════════════════════════
+//  TEXT INPUT
+// ═══════════════════════════════════════
+function handleKey(e) {
+  if (e.key === 'Enter') sendText();
+}
+async function sendText() {
+  const inp = document.getElementById('txt-input');
+  const q = inp.value.trim();
+  if (!q || isThinking) return;
+  inp.value = '';
+  log('u', q);
+  await askJarvis(q);
+}
+
+// ═══════════════════════════════════════
+//  CHAT LOG
+// ═══════════════════════════════════════
+function log(type, text) {
+  const box = document.getElementById('chat-log');
+  const div = document.createElement('div');
+  div.className = 'cline ' + type;
+  const prefix = type==='u'?'[ STARK ] ':type==='j'?'[ J.A.R.V.I.S ] ':'[ SYS ] ';
+  div.textContent = prefix + text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLog() {
+  document.getElementById('chat-log').innerHTML = '';
+  history = [];
+  log('s','MEMORY CLEARED');
+}
+</script>
+</body>
+</html>
